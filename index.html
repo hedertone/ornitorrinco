@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulado Huawei ICT Competition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col items-center justify-center p-4 text-gray-800">
+
+    <!-- TELA INICIAL -->
+    <div id="start-screen" class="bg-white p-8 rounded-xl shadow-lg max-w-md w-full text-center fade-in">
+        <div class="flex justify-center mb-6 text-red-600">
+            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>
+        </div>
+        <h1 class="text-2xl font-bold mb-2">Huawei ICT Competition</h1>
+        <h2 class="text-lg text-gray-600 mb-6">Simulado Computing Track</h2>
+        
+        <div class="text-left space-y-4">
+            <label class="block text-sm font-medium text-gray-700">Nome do Participante</label>
+            <input type="text" id="username" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 outline-none" placeholder="Seu nome completo">
+            <button onclick="startQuiz()" class="w-full bg-red-600 text-white py-3 rounded-lg font-semibold hover:bg-red-700 transition flex items-center justify-center gap-2">
+                Iniciar Simulado
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </button>
+        </div>
+        <p class="mt-4 text-xs text-gray-400">55 Questões | openEuler, openGauss, Kunpeng</p>
+    </div>
+
+    <!-- TELA DO QUIZ -->
+    <div id="quiz-screen" class="hidden w-full max-w-3xl bg-white rounded-xl shadow-lg overflow-hidden fade-in">
+        <!-- Barra de Progresso -->
+        <div class="w-full bg-gray-200 h-2">
+            <div id="progress-bar" class="bg-red-600 h-2 transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="p-8">
+            <div class="flex justify-between items-center mb-6">
+                <span id="question-number" class="text-sm font-bold text-red-600">Questão 1/55</span>
+                <span id="display-name" class="text-sm text-gray-500"></span>
+            </div>
+
+            <h3 id="question-text" class="text-xl font-semibold mb-6 leading-relaxed"></h3>
+
+            <div id="options-container" class="space-y-3 mb-8">
+                <!-- Opções serão inseridas aqui via JS -->
+            </div>
+
+            <div class="flex justify-end">
+                <button id="next-btn" onclick="nextQuestion()" disabled class="px-8 py-3 rounded-lg font-semibold flex items-center gap-2 bg-gray-200 text-gray-400 cursor-not-allowed transition">
+                    Próxima <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA DE RESULTADO -->
+    <div id="result-screen" class="hidden max-w-4xl mx-auto space-y-6 w-full fade-in">
+        <div class="bg-white p-8 rounded-xl shadow-lg text-center">
+            <h2 class="text-3xl font-bold mb-2">Resultado Final</h2>
+            <p class="text-gray-600 mb-6">Parabéns, <span id="result-name" class="font-bold"></span>!</p>
+            
+            <div class="flex justify-center items-center gap-8 mb-8">
+                <div class="text-center">
+                    <div id="final-score" class="text-5xl font-black text-red-600">0</div>
+                    <div class="text-sm text-gray-500 uppercase tracking-wider mt-1">Acertos</div>
+                </div>
+                <div class="h-16 w-px bg-gray-200"></div>
+                <div class="text-center">
+                    <div id="final-percentage" class="text-5xl font-black text-gray-800">0%</div>
+                    <div class="text-sm text-gray-500 uppercase tracking-wider mt-1">Aproveitamento</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row justify-center gap-4">
+                <button onclick="sendEmail()" class="bg-blue-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-700 transition flex items-center justify-center gap-2 shadow-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    Enviar Resultado ao Professor
+                </button>
+                <button onclick="location.reload()" class="bg-gray-100 text-gray-700 px-6 py-3 rounded-lg font-semibold hover:bg-gray-200 transition flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                    Reiniciar
+                </button>
+            </div>
+            <p class="text-xs text-gray-400 mt-2">Envia para: hedertone.almeida@ifba.edu.br</p>
+        </div>
+
+        <!-- Gabarito -->
+        <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <div class="p-6 bg-gray-900 border-b border-gray-800 text-white font-bold flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                Gabarito Comentado
+            </div>
+            <div id="review-container" class="divide-y divide-gray-100">
+                <!-- Detalhes do gabarito via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DADOS DAS QUESTÕES
+        const questions = [
+            {
+                id: 1,
+                question: "In the openEuler file system, which directory is primarily used to store system administrator commands that are essential for system boot and repair?",
+                options: ["/bin", "/sbin", "/usr/bin", "/etc"],
+                correct: 1,
+                rationale: "O diretório /sbin (System Binaries) armazena binários essenciais para a administração do sistema (ex: init, ip, mount) necessários para o boot e reparação."
+            },
+            {
+                id: 2,
+                question: "Which of the following commands is used to change the owner of a file in openEuler?",
+                options: ["chmod", "chown", "chgrp", "umask"],
+                correct: 1,
+                rationale: "O comando chown (change owner) é utilizado especificamente para alterar o proprietário (e grupo) de ficheiros ou diretórios."
+            },
+            {
+                id: 3,
+                question: "Which partition is mandatory when installing the openEuler operating system?",
+                options: ["/home", "/boot", "Root partition (/)", "swap"],
+                correct: 2,
+                rationale: "A partição raiz (/) é obrigatória, pois é o topo da hierarquia onde todos os outros diretórios e ficheiros são montados."
+            },
+            {
+                id: 4,
+                question: "To view the detailed content of a file, including line numbers, which command should be used?",
+                options: ["ls -l", "cat -n", "more", "head"],
+                correct: 1,
+                rationale: "O comando cat mostra o conteúdo e a flag -n numera todas as linhas de saída."
+            },
+            {
+                id: 5,
+                question: "In the VI editor, which command is used to save changes and exit the editor?",
+                options: [":q!", ":wq", ":w", ":exit"],
+                correct: 1,
+                rationale: ":wq combina 'write' (salvar) e 'quit' (sair)."
+            },
+            {
+                id: 6,
+                question: "What is the default permission value (in octal) for a newly created directory if the umask is set to 0022?",
+                options: ["755", "644", "777", "600"],
+                correct: 0,
+                rationale: "A permissão base para diretórios é 777. 777 - 022 resulta em 755 (rwxr-xr-x)."
+            },
+            {
+                id: 7,
+                question: "Which command is used to view the current working directory?",
+                options: ["cd", "ls", "pwd", "dir"],
+                correct: 2,
+                rationale: "pwd significa 'Print Working Directory' e mostra o caminho absoluto atual."
+            },
+            {
+                id: 8,
+                question: "Which runlevel in Linux corresponds to 'Graphical Interface' mode?",
+                options: ["Runlevel 3", "Runlevel 5", "Runlevel 1", "Runlevel 0"],
+                correct: 1,
+                rationale: "Runlevel 5 é o modo multiutilizador com interface gráfica (GUI) ativa."
+            },
+            {
+                id: 9,
+                question: "Which command is used to install a software package named 'tree' using the DNF package manager?",
+                options: ["dnf get tree", "dnf install tree", "dnf update tree", "dnf remove tree"],
+                correct: 1,
+                rationale: "O subcomando 'install' é utilizado para descarregar e instalar pacotes."
+            },
+            {
+                id: 10,
+                question: "Which symbol represents the home directory of the current user in Linux?",
+                options: ["/", ".", "~", ".."],
+                correct: 2,
+                rationale: "O til (~) é o atalho universal para o diretório home do utilizador logado."
+            },
+            {
+                id: 11,
+                question: "What is the function of the 'touch' command?",
+                options: ["To create a directory.", "To view file contents.", "To update file timestamps or create an empty file.", "To remove a file."],
+                correct: 2,
+                rationale: "Touch atualiza a data de modificação/acesso. Se o ficheiro não existir, cria um ficheiro vazio."
+            },
+            {
+                id: 12,
+                question: "Which file stores user account information (username, UID, GID, home directory) in openEuler?",
+                options: ["/etc/shadow", "/etc/passwd", "/etc/group", "/etc/fstab"],
+                correct: 1,
+                rationale: "/etc/passwd é a base de dados de texto que contém as informações básicas das contas de utilizador."
+            },
+            {
+                id: 13,
+                question: "To delete a non-empty directory and all its contents, which command option should be used?",
+                options: ["rm -r", "rmdir", "rm -f", "rm -i"],
+                correct: 0,
+                rationale: "A opção -r (recursive) é necessária para apagar um diretório e o seu conteúdo."
+            },
+            {
+                id: 14,
+                question: "Which command is used to verify network connectivity between the local host and a remote host?",
+                options: ["ifconfig", "ping", "netstat", "route"],
+                correct: 1,
+                rationale: "O comando ping envia pacotes ICMP Echo Request para testar a conectividade."
+            },
+            {
+                id: 15,
+                question: "What does the command 'ls -a' display?",
+                options: ["Only executable files.", "Detailed information.", "All files, including hidden files starting with '.'", "Files sorted by access time."],
+                correct: 2,
+                rationale: "A flag -a significa 'all' e inclui ficheiros ocultos (que começam com ponto)."
+            },
+            {
+                id: 16,
+                question: "Which of the following is NOT a valid mode for the VI editor?",
+                options: ["Insert Mode", "Command Mode", "Last Line Mode", "Admin Mode"],
+                correct: 3,
+                rationale: "Não existe 'Admin Mode' no VI/VIM. Permissões dependem do utilizador (sudo)."
+            },
+            {
+                id: 17,
+                question: "Which special permission allows a user to execute a file with the permissions of the file owner?",
+                options: ["Sticky Bit", "SUID (Set User ID)", "SGID (Set Group ID)", "Execute Bit"],
+                correct: 1,
+                rationale: "SUID permite que um executável corra com as permissões do dono do ficheiro."
+            },
+            {
+                id: 18,
+                question: "Which command allows you to switch to another user account in the terminal?",
+                options: ["su", "cd", "usermod", "whoami"],
+                correct: 0,
+                rationale: "O comando su (switch user) é usado para mudar de conta de utilizador."
+            },
+            {
+                id: 19,
+                question: "In Linux, which partition type is used to act as virtual memory when the physical RAM is full?",
+                options: ["ext4", "xfs", "swap", "vfat"],
+                correct: 2,
+                rationale: "A partição Swap é usada para paginação de memória quando a RAM esgota."
+            },
+            {
+                id: 20,
+                question: "Which command effectively archives a set of files into a single file named 'backup.tar'?",
+                options: ["tar -cvf backup.tar files/", "zip backup.tar files/", "gzip backup.tar files/", "tar -xvf backup.tar files/"],
+                correct: 0,
+                rationale: "tar é o comando de arquivo. -c (create), -v (verbose), -f (filename) é a sintaxe correta."
+            },
+            {
+                id: 21,
+                question: "Which command shows the current disk usage of files and directories?",
+                options: ["df", "du", "free", "fdisk"],
+                correct: 1,
+                rationale: "du (disk usage) estima o uso de espaço de ficheiros e diretórios específicos."
+            },
+            {
+                id: 22,
+                question: "What is the PID of the 'init' or 'systemd' process, which is the first process started by the kernel?",
+                options: ["0", "1", "100", "9999"],
+                correct: 1,
+                rationale: "O primeiro processo executado em user-space (init ou systemd) recebe sempre o PID 1."
+            },
+            {
+                id: 23,
+                question: "Which logical operator in a shell script executes the second command ONLY if the first command succeeds?",
+                options: [";;", "||", "&&", "|"],
+                correct: 2,
+                rationale: "&& (AND) executa o segundo comando apenas se o primeiro tiver sucesso (exit code 0)."
+            },
+            {
+                id: 24,
+                question: "Which file system is the default for the openEuler root partition?",
+                options: ["NTFS", "EXT4", "FAT32", "HDFS"],
+                correct: 1,
+                rationale: "O openEuler e muitas distros enterprise modernas usam EXT4 como padrão."
+            },
+            {
+                id: 25,
+                question: "How do you stop a running process in the terminal immediately using a keyboard shortcut?",
+                options: ["Ctrl + C", "Ctrl + Z", "Ctrl + D", "Alt + F4"],
+                correct: 0,
+                rationale: "Ctrl+C envia o sinal SIGINT para interromper o processo atual."
+            },
+            {
+                id: 26,
+                question: "What is the default port number used by the openGauss database service?",
+                options: ["3306", "5432", "1521", "8080"],
+                correct: 1,
+                rationale: "5432 é a porta padrão herdada do PostgreSQL e usada pelo openGauss."
+            },
+            {
+                id: 27,
+                question: "Which command-line tool is used to connect to and manage the openGauss database?",
+                options: ["sqlplus", "gsql", "mysql", "om_monitor"],
+                correct: 1,
+                rationale: "gsql é a ferramenta cliente de linha de comandos nativa do openGauss."
+            },
+            {
+                id: 28,
+                question: "In openGauss, which configuration file is primarily used to control client authentication?",
+                options: ["postgresql.conf", "pg_hba.conf", "recovery.conf", "config.xml"],
+                correct: 1,
+                rationale: "pg_hba.conf (Host Based Authentication) define quem pode aceder à BD."
+            },
+            {
+                id: 29,
+                question: "Which SQL statement is used to retrieve data from a database table?",
+                options: ["UPDATE", "SELECT", "INSERT", "DELETE"],
+                correct: 1,
+                rationale: "SELECT é o comando fundamental para ler/consultar dados."
+            },
+            {
+                id: 30,
+                question: "What is the maximum size of a single database supported by openGauss (approximate theoretical limit)?",
+                options: ["32 TB", "Unlimited (depending on disk)", "32 PB", "Does not support single DB"],
+                correct: 1,
+                rationale: "Teoricamente ilimitado ou extremamente alto (Petabytes), dependendo do disco e arquitetura distribuída."
+            },
+            {
+                id: 31,
+                question: "Which tool is used to manage openGauss cluster operations like starting, stopping, and checking status?",
+                options: ["gs_guc", "gs_om", "gs_dump", "gs_restore"],
+                correct: 1,
+                rationale: "gs_om (OpenGauss Operations Manager) é a ferramenta principal para operações de cluster."
+            },
+            {
+                id: 32,
+                question: "Which logical component in openGauss stores the actual data rows?",
+                options: ["Tablespace", "Table", "Index", "View"],
+                correct: 1,
+                rationale: "A tabela é o objeto fundamental que contém linhas e colunas."
+            },
+            {
+                id: 33,
+                question: "Which constraints ensures that all values in a column are different?",
+                options: ["NOT NULL", "UNIQUE", "CHECK", "FOREIGN KEY"],
+                correct: 1,
+                rationale: "A restrição UNIQUE garante que todos os valores numa coluna são distintos."
+            },
+            {
+                id: 34,
+                question: "What type of database model does openGauss primarily follow?",
+                options: ["NoSQL", "Relational Database (RDBMS)", "Graph Database", "Key-Value Store"],
+                correct: 1,
+                rationale: "openGauss é um RDBMS (Object-Relational)."
+            },
+            {
+                id: 35,
+                question: "Which command is used to backup a specific openGauss database?",
+                options: ["gs_backup", "gs_dump", "cp", "tar"],
+                correct: 1,
+                rationale: "gs_dump é a ferramenta utilitária para fazer backup lógico."
+            },
+            {
+                id: 36,
+                question: "In openGauss HA architecture, what does 'DN' stand for?",
+                options: ["Domain Name", "Data Node", "Disk Node", "Distributed Network"],
+                correct: 1,
+                rationale: "Data Node é o componente responsável por armazenar os dados."
+            },
+            {
+                id: 37,
+                question: "Which privilege allows a user to create new databases?",
+                options: ["LOGIN", "CREATEDB", "SUPERUSER", "INHERIT"],
+                correct: 1,
+                rationale: "O privilégio CREATEDB autoriza explicitamente a criação de bases de dados."
+            },
+            {
+                id: 38,
+                question: "Which storage engine is optimized for high-concurrency transactions in openGauss?",
+                options: ["Astore", "Ustore", "MyISAM", "HBase"],
+                correct: 1,
+                rationale: "Ustore (Unified Storage) usa in-place update, melhorando performance em alta concorrência."
+            },
+            {
+                id: 39,
+                question: "What is the default isolation level in openGauss?",
+                options: ["Read Uncommitted", "Read Committed", "Serializable", "Repeatable Read"],
+                correct: 1,
+                rationale: "Read Committed é o padrão na maioria dos DBs baseados em PostgreSQL/openGauss."
+            },
+            {
+                id: 40,
+                question: "Which data type should be used to store a precise monetary value?",
+                options: ["FLOAT", "NUMERIC / DECIMAL", "INTEGER", "VARCHAR"],
+                correct: 1,
+                rationale: "Numeric ou Decimal armazena números exatos, ideal para dinheiro."
+            },
+            {
+                id: 41,
+                question: "The Huawei Kunpeng 920 processor is based on which architecture?",
+                options: ["x86_64", "ARMv8", "MIPS", "PowerPC"],
+                correct: 1,
+                rationale: "Kunpeng 920 utiliza a arquitetura ARMv8 (AArch64)."
+            },
+            {
+                id: 42,
+                question: "What is a key characteristic of RISC (Reduced Instruction Set Computing) compared to CISC?",
+                options: ["Complex instructions", "Fixed-length instructions and simple addressing", "High power consumption", "Few registers"],
+                correct: 1,
+                rationale: "RISC foca em instruções simples, tamanho fixo e execução rápida."
+            },
+            {
+                id: 43,
+                question: "Which Huawei TaiShan server model is designed for high-density deployments?",
+                options: ["TaiShan 2280", "TaiShan 5280", "TaiShan X6000", "TaiShan 100"],
+                correct: 2,
+                rationale: "O X6000 (High-Density) é um servidor blade/multi-node focado em densidade."
+            },
+            {
+                id: 44,
+                question: "When porting C/C++ code from x86 to Kunpeng, which file typically requires modification?",
+                options: ["Readme.txt", "Makefile / CMakeLists.txt", ".h header files", "Config.ini"],
+                correct: 1,
+                rationale: "Makefiles contêm as flags de compilação que podem ser específicas de x86."
+            },
+            {
+                id: 45,
+                question: "What is the meaning of 'Weak Memory Model' in ARM architecture?",
+                options: ["Volatile memory", "Order of memory accesses is not guaranteed without barriers", "Less RAM support", "Slower speed"],
+                correct: 1,
+                rationale: "ARM pode reordenar leituras/escritas para otimização, exigindo barreiras em programação concorrente."
+            },
+            {
+                id: 46,
+                question: "Which tool is provided by Huawei to analyze source code before migration?",
+                options: ["Dependency Advisor", "Porting Advisor", "Tuning Kit", "System Profiler"],
+                correct: 1,
+                rationale: "O Porting Advisor faz o scan do código e sugere mudanças para compatibilidade."
+            },
+            {
+                id: 47,
+                question: "Which instruction set does Kunpeng use?",
+                options: ["SSE", "AVX", "NEON", "MMX"],
+                correct: 2,
+                rationale: "NEON é a extensão SIMD padrão para processadores ARM/Kunpeng."
+            },
+            {
+                id: 48,
+                question: "Interpreted languages like Java and Python are generally easier to migrate because:",
+                options: ["They run on a VM (JVM) that shields hardware differences", "Older languages", "No memory usage", "Auto convert to C"],
+                correct: 0,
+                rationale: "O código bytecode corre sem modificações se a JVM/Interpretador estiver instalada."
+            },
+            {
+                id: 49,
+                question: "Which command in Linux can check the CPU architecture to verify if it is aarch64?",
+                options: ["lscpu", "lsblk", "lspci", "lsusb"],
+                correct: 0,
+                rationale: "lscpu mostra detalhes da arquitetura (ex: aarch64)."
+            },
+            {
+                id: 50,
+                question: "In the Kunpeng ecosystem, what is 'TaiShan'?",
+                options: ["OS", "Database", "Server Brand", "Compiler"],
+                correct: 2,
+                rationale: "TaiShan é a marca da linha de servidores Huawei com processadores Kunpeng."
+            },
+            {
+                id: 51,
+                question: "Which RPM command option is used to query all installed packages in the system?",
+                options: ["rpm -ivh", "rpm -qa", "rpm -e", "rpm -U"],
+                correct: 1,
+                rationale: "A opção -qa (Query All) lista todos os pacotes instalados."
+            },
+            {
+                id: 52,
+                question: "In openEuler, which command-line tool is primarily used to control NetworkManager?",
+                options: ["ifconfig", "nmcli", "netstat", "ip addr"],
+                correct: 1,
+                rationale: "nmcli (Network Manager CLI) é a ferramenta padrão para gerir conexões."
+            },
+            {
+                id: 53,
+                question: "When using the gsql client, which meta-command lists all databases?",
+                options: ["\\d", "\\l", "\\c", "\\q"],
+                correct: 1,
+                rationale: "O meta-comando \\l (list) exibe a lista de todas as bases de dados."
+            },
+            {
+                id: 54,
+                question: "Which thread in openGauss flushes 'dirty pages' to disk?",
+                options: ["Walwriter", "Pagewriter", "Autovacuum", "Syslogger"],
+                correct: 1,
+                rationale: "O Pagewriter escreve as páginas sujas do buffer pool para o disco."
+            },
+            {
+                id: 55,
+                question: "What does 'SoC' stand for in Kunpeng 920?",
+                options: ["Server on Chip", "System on Chip", "Silicon on Chip", "Storage on Chip"],
+                correct: 1,
+                rationale: "SoC (System on Chip) indica a integração de CPU, I/O e rede num único chip."
+            }
+        ];
+
+        // ESTADO DA APLICAÇÃO
+        let currentQIndex = 0;
+        let score = 0;
+        let userName = "";
+        let selectedOption = null;
+        let userAnswers = {};
+
+        // ELEMENTOS DO DOM
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const usernameInput = document.getElementById('username');
+        const questionNumber = document.getElementById('question-number');
+        const displayName = document.getElementById('display-name');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const progressBar = document.getElementById('progress-bar');
+        const nextBtn = document.getElementById('next-btn');
+        const resultName = document.getElementById('result-name');
+        const finalScore = document.getElementById('final-score');
+        const finalPercentage = document.getElementById('final-percentage');
+        const reviewContainer = document.getElementById('review-container');
+
+        function startQuiz() {
+            const name = usernameInput.value.trim();
+            if (name) {
+                userName = name;
+                displayName.textContent = userName;
+                startScreen.classList.add('hidden');
+                quizScreen.classList.remove('hidden');
+                renderQuestion();
+            } else {
+                alert("Por favor, insira seu nome para iniciar.");
+            }
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQIndex];
+            questionNumber.textContent = `Questão ${currentQIndex + 1}/${questions.length}`;
+            questionText.textContent = q.question;
+            
+            // Atualizar barra de progresso
+            const progress = ((currentQIndex + 1) / questions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+
+            optionsContainer.innerHTML = '';
+            selectedOption = null;
+            nextBtn.disabled = true;
+            nextBtn.classList.replace('bg-gray-900', 'bg-gray-200');
+            nextBtn.classList.replace('text-white', 'text-gray-400');
+            nextBtn.classList.add('cursor-not-allowed');
+
+            if (currentQIndex === questions.length - 1) {
+                nextBtn.innerHTML = 'Finalizar <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';
+            }
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700 transition-all flex items-center gap-3";
+                btn.onclick = () => selectOption(idx, btn);
+                
+                btn.innerHTML = `
+                    <div class="w-5 h-5 rounded-full border border-gray-400 flex items-center justify-center indicator"></div>
+                    <span>${opt}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function selectOption(idx, btnElement) {
+            selectedOption = idx;
+            
+            // Resetar estilos
+            Array.from(optionsContainer.children).forEach(child => {
+                child.className = "w-full text-left p-4 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700 transition-all flex items-center gap-3";
+                child.querySelector('.indicator').innerHTML = '';
+                child.querySelector('.indicator').className = "w-5 h-5 rounded-full border border-gray-400 flex items-center justify-center indicator";
+            });
+
+            // Aplicar estilo selecionado
+            btnElement.className = "w-full text-left p-4 rounded-lg border border-red-600 bg-red-50 text-red-700 font-medium shadow-sm transition-all flex items-center gap-3";
+            btnElement.querySelector('.indicator').className = "w-5 h-5 rounded-full border border-red-600 bg-red-600 flex items-center justify-center indicator";
+            btnElement.querySelector('.indicator').innerHTML = '<div class="w-2 h-2 bg-white rounded-full"></div>';
+
+            // Habilitar botão próxima
+            nextBtn.disabled = false;
+            nextBtn.classList.replace('bg-gray-200', 'bg-gray-900');
+            nextBtn.classList.replace('text-gray-400', 'text-white');
+            nextBtn.classList.remove('cursor-not-allowed');
+        }
+
+        function nextQuestion() {
+            // Salvar resposta
+            userAnswers[questions[currentQIndex].id] = selectedOption;
+            if (selectedOption === questions[currentQIndex].correct) {
+                score++;
+            }
+
+            if (currentQIndex < questions.length - 1) {
+                currentQIndex++;
+                renderQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            
+            resultName.textContent = userName;
+            finalScore.textContent = score;
+            const percentage = Math.round((score / questions.length) * 100);
+            finalPercentage.textContent = `${percentage}%`;
+
+            // Gerar Gabarito
+            reviewContainer.innerHTML = '';
+            questions.forEach((q, idx) => {
+                const userAnswer = userAnswers[q.id];
+                const isCorrect = userAnswer === q.correct;
+                
+                const item = document.createElement('div');
+                item.className = "p-6 hover:bg-gray-50 transition";
+                item.innerHTML = `
+                    <div class="flex gap-4">
+                        <div class="mt-1">
+                            ${isCorrect 
+                                ? '<svg class="w-6 h-6 text-green-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+                                : '<svg class="w-6 h-6 text-red-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+                            }
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-semibold text-gray-800 mb-3">${idx + 1}. ${q.question}</p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mb-4 text-sm">
+                                <div class="p-2 rounded ${isCorrect ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
+                                    <span class="font-bold">Sua Resposta:</span> ${q.options[userAnswer]}
+                                </div>
+                                <div class="p-2 rounded bg-gray-100 text-gray-800">
+                                    <span class="font-bold">Correta:</span> ${q.options[q.correct]}
+                                </div>
+                            </div>
+
+                            <div class="bg-blue-50 p-4 rounded-lg border border-blue-100 text-sm text-blue-800">
+                                <span class="font-bold block mb-1">Explicação:</span>
+                                ${q.rationale}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                reviewContainer.appendChild(item);
+            });
+        }
+
+        function sendEmail() {
+            const percentage = Math.round((score / questions.length) * 100);
+            const subject = `Resultado Simulado Huawei ICT - ${userName}`;
+            const body = `Olá,\n\nSeguem os resultados do simulado realizado pelo aluno:\n\nNome: ${userName}\nPontuação: ${score} de ${questions.length} (${percentage}%)\n\nSimulado: Huawei ICT Competition (Computing Track)\nData: ${new Date().toLocaleDateString()}\n\nAtenciosamente,\n${userName}`;
+            
+            window.location.href = `mailto:hedertone.almeida@ifba.edu.br?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        }
+    </script>
+</body>
+</html>
+```
+```
